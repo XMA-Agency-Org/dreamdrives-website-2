@@ -54,7 +54,7 @@ export default async function LandingPageRoute({ params }: Props) {
 
   return (
     <>
-      <PageCar slug={cars[0].slug} name={cars.length === 1 ? cars[0].name : undefined} />
+      <PageCar slug={cars[0].slug} name={cars.length === 1 ? cars[0].name : undefined} text={page.whatsappText} />
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: page.h1, path: `/rent/${page.slug}` }])} />
       {page.faqs?.length ? <JsonLd data={faqLd(page.faqs)} /> : null}
 

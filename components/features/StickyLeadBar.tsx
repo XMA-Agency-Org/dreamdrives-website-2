@@ -31,7 +31,7 @@ export function StickyLeadBar() {
           </span>
         </button>
         <a
-          href={waHref({ src: "sticky_bar", car: car?.name })}
+          href={waHref({ src: "sticky_bar", car: car?.name, text: car?.text })}
           target="_blank"
           rel="nofollow noopener"
           aria-label="WhatsApp us"
