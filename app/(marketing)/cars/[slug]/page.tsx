@@ -14,7 +14,7 @@ import { getCarBySlugAsync, getSimilarCarsAsync, getAllCarsAsync } from "@/data/
 import { getSiteSettings, ratingLine, vatNote } from "@/data/settings";
 import { JsonLd, carLd, breadcrumbLd } from "@/components/seo/JsonLd";
 import { aed } from "@/lib/pricing";
-import { BookButton } from "@/components/booking";
+import { BookButton, PageCar } from "@/components/booking";
 
 interface CarDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -74,6 +74,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
   return (
     <>
       <JsonLd data={carLd(car)} />
+      <PageCar slug={car.slug} name={car.name} />
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: "Cars", path: "/cars" }, { name: car.name, path: `/cars/${car.slug}` }])} />
       <CarHero car={car} />
 

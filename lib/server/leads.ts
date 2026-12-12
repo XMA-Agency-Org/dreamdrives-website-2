@@ -18,6 +18,9 @@ export interface LeadRecord {
   to?: string;
   name?: string;
   loc?: string;
+  /** Booking sheet only: estimated total (AED) and rental days, so the sheet shows what each request is worth. */
+  est?: number;
+  days?: number;
   ts: string;
   attr: Record<string, string>;
   ua?: string;
@@ -103,6 +106,7 @@ async function appendSheet(lead: LeadRecord) {
       secret, ref: lead.ref, kind: lead.kind === "whatsapp" ? "WhatsApp" : "Call", car: lead.car ?? "", from: lead.from ?? "",
       to: lead.to ?? "", source: leadSource(lead.attr), campaign: lead.attr.utm_campaign ?? "", button: lead.src,
       page: lead.page ? new URL(lead.page).pathname : "", landing: lead.attr.landing ?? "", loc: lead.loc ?? "", name: lead.name ?? "",
+      days: lead.days ?? "", estimate: lead.est ?? "",
     }),
   });
   if (!res.ok) throw new Error(`Leads sheet ${res.status}`);

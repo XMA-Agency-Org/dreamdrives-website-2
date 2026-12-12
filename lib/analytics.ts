@@ -12,9 +12,11 @@ export function initPostHog() {
   }
 
   posthog.init(POSTHOG_KEY, {
-    api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+    api_host: POSTHOG_HOST,
     defaults: "2026-01-30",
-    capture_pageview: true,
+    // AnalyticsTracker sends the one $pageview per page (first load and every route change). With true here,
+    // PostHog sent its own on load as well: 1,913 of 3,349 page loads were counted twice (26 Nov to 11 Dec 2026).
+    capture_pageview: false,
     capture_pageleave: true,
     autocapture: true,
     persistence: "localStorage",

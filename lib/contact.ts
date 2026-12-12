@@ -58,16 +58,20 @@ export function buildBookingText(p: Omit<WaParams, "src">, ref?: string): string
   return lines.join("\n");
 }
 
-/** The message the customer sees prefilled. Short: people edit long ones, and the ref must survive. */
+/**
+ * The message the customer sees prefilled. Short: people edit long ones, and the ref must survive.
+ * Without dates it ends on a prompt ("My dates: ") so the first message carries them: on 12 Dec 2026 about 97% of
+ * site leads arrived as "Hi, I'd like to rent a car" with nothing Basil could quote on. The ref sits before the
+ * prompt so typing the dates cannot delete it.
+ */
 export function buildWhatsAppText(p: Omit<WaParams, "src">, ref?: string): string {
-  if (p.name || p.loc) return buildBookingText(p, ref);
+  if (p.name || p.loc || p.est) return buildBookingText(p, ref);
   const from = fmtDate(p.from), to = fmtDate(p.to);
-  let msg = p.text?.trim() || (p.car ? `Hi, I'd like to rent the ${p.car}` : "Hi, I'd like to rent a car");
-  if (from && to) msg += ` from ${from} to ${to}`;
-  else if (from) msg += ` from ${from}`;
-  msg += ".";
-  if (ref) msg += ` Ref ${ref}`;
-  return msg;
+  const opener = (p.text?.trim() || (p.car ? `Hi, I'd like to rent the ${p.car}` : "Hi, I'd like to rent a car")).replace(/[.\s]+$/, "");
+  const tag = ref ? ` (Ref ${ref})` : "";
+  if (from && to) return `${opener} from ${from} to ${to}.${tag}`;
+  if (from) return `${opener} from ${from}.${tag}`;
+  return p.car || p.text ? `${opener}.${tag} My dates: ` : `${opener}.${tag} Car and dates: `;
 }
 
 export function waHref(p: WaParams): string {

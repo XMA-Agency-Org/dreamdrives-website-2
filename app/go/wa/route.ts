@@ -13,10 +13,11 @@ export async function GET(req: NextRequest) {
     car: q.get("car")?.slice(0, 80) ?? undefined,
     from: q.get("from") ?? undefined, to: q.get("to") ?? undefined,
     name: q.get("name")?.slice(0, 60) ?? undefined, loc: q.get("loc")?.slice(0, 80) ?? undefined,
+    est: Number(q.get("est")) || undefined, days: Number(q.get("days")) || undefined,
     ts: new Date().toISOString(), attr: readAttribution(req), ...requestMeta(req),
   };
   if (isRealTap(req, q.get("ref"))) await recordLead(lead);
-  const est = Number(q.get("est")) || undefined, days = Number(q.get("days")) || undefined;
+  const { est, days } = lead;
   const budget = q.get("budget")?.slice(0, 40) ?? undefined;
   const text = buildWhatsAppText({ car: lead.car, from: lead.from, to: lead.to, name: lead.name, loc: lead.loc, est, days, budget,
     text: q.get("text")?.slice(0, 120) ?? undefined }, ref);

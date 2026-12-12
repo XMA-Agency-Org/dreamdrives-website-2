@@ -83,7 +83,7 @@ export function ContactForm({ className }: ContactFormProps) {
             </Button>
             <Button
               as="a"
-              href={getWhatsAppUrl()}
+              href={getWhatsAppUrl(undefined, "contact")}
               target="_blank"
               rel="noopener noreferrer"
               variant="secondary"

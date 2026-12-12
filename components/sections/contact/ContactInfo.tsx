@@ -33,7 +33,7 @@ const contactItems: ContactItem[] = [
     icon: FaWhatsapp,
     label: "WhatsApp",
     value: COMPANY.phone,
-    href: getWhatsAppUrl(),
+    href: getWhatsAppUrl(undefined, "contact"),
     isExternal: true,
   },
 ];

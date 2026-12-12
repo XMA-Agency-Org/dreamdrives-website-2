@@ -12,7 +12,7 @@ import { getAllCarsAsync } from "@/data/cars";
 import { getLandingPage, getLandingPages } from "@/data/landing";
 import { getSiteSettings, ratingLine, vatNote } from "@/data/settings";
 import { waHref } from "@/lib/contact";
-import { BookButton } from "@/components/booking";
+import { BookButton, PageCar } from "@/components/booking";
 import { aed } from "@/lib/pricing";
 
 export const revalidate = 3600;
@@ -54,6 +54,7 @@ export default async function LandingPageRoute({ params }: Props) {
 
   return (
     <>
+      <PageCar slug={cars[0].slug} name={cars.length === 1 ? cars[0].name : undefined} />
       <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: page.h1, path: `/rent/${page.slug}` }])} />
       {page.faqs?.length ? <JsonLd data={faqLd(page.faqs)} /> : null}
 

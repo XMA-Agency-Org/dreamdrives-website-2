@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import { initPostHog } from "@/lib/analytics";
@@ -68,11 +68,15 @@ export function AnalyticsTracker() {
     return () => document.removeEventListener("click", onClick, true);
   }, []);
 
+  const firstView = useRef(true);
   useEffect(() => {
     if (!pathname) return;
     const qs = searchParams?.toString();
     if (searchParams) rememberAttribution(searchParams);
     posthog.capture("$pageview", { $current_url: qs ? `${pathname}?${qs}` : pathname });
+    // The pixel snippet (Tags.tsx) tracks the first PageView; in-site navigation never reloads it, so send those here.
+    if (firstView.current) firstView.current = false;
+    else window.fbq?.("track", "PageView");
   }, [pathname, searchParams]);
 
   return null;
