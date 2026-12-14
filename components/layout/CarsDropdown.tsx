@@ -10,47 +10,32 @@ import { Input, Text } from "@/components/ui";
 import { brands } from "@/data/brands";
 import { useFleetNav } from "./FleetNav";
 import { CAR_BODY_TYPES, CAR_CATEGORIES } from "@/lib/constants";
-import {
-  RollsRoyceIconDark,
-  LamborghiniIconDark,
-  FerrariIconDark,
-  BentleyIconDark,
-  MBIconDark,
-  BMWIconDark,
-  PorscheIconDark,
-  LandroverIconDark,
-  AudiIconDark,
-  MclarenIconDark,
-  AstonMartinIconDark,
-  ChevroletIconDark,
-  CadillacIconDark,
-  MiniIconDark,
-  GMCIconDark,
-  NissanIconDark,
-  MaseratiIconDark,
-} from "@/components/icons/car-brands";
+import { LamborghiniIconDark } from "@/components/icons/car-brands/LamborghiniIconDark";
+import { MBIconDark } from "@/components/icons/car-brands/MBIconDark";
+import { BMWIconDark } from "@/components/icons/car-brands/BMWIconDark";
+import { LandroverIconDark } from "@/components/icons/car-brands/LandroverIconDark";
+import { AudiIconDark } from "@/components/icons/car-brands/AudiIconDark";
+import { CadillacIconDark } from "@/components/icons/car-brands/CadillacIconDark";
+import { GMCIconDark } from "@/components/icons/car-brands/GMCIconDark";
+import { NissanIconDark } from "@/components/icons/car-brands/NissanIconDark";
 
+/**
+ * Logos for brands in the fleet only. Every icon imported here ships to every visitor on every page:
+ * the full set (Porsche 75 KB, Bentley 41 KB, Ferrari 37 KB of SVG, brands they do not rent) was the
+ * largest script on the site (Dec 2026). A brand added later shows its name without a logo until added here.
+ */
 const brandIconMap: Record<
   string,
   React.ComponentType<React.SVGProps<SVGSVGElement>>
 > = {
-  "rolls-royce": RollsRoyceIconDark,
   lamborghini: LamborghiniIconDark,
-  ferrari: FerrariIconDark,
-  bentley: BentleyIconDark,
   mercedes: MBIconDark,
   bmw: BMWIconDark,
-  porsche: PorscheIconDark,
   "range-rover": LandroverIconDark,
   audi: AudiIconDark,
-  mclaren: MclarenIconDark,
-  "aston-martin": AstonMartinIconDark,
-  chevrolet: ChevroletIconDark,
   cadillac: CadillacIconDark,
-  mini: MiniIconDark,
   gmc: GMCIconDark,
   nissan: NissanIconDark,
-  maserati: MaseratiIconDark,
 };
 
 interface CarsDropdownProps {
