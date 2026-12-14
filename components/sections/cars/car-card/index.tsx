@@ -18,6 +18,7 @@ export interface CarCardProps {
   car: Car;
   variant?: CarCardVariant;
   index?: number;
+  aboveFold?: boolean;
   showBadge?: boolean;
   showInquiryButton?: boolean;
   showSpecs?: boolean;

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { Text, Input } from "@/components/ui";
 import { CarsDropdown } from "./CarsDropdown";
 import { CAR_BODY_TYPES, CAR_CATEGORIES } from "@/lib/constants";
-import { getAllBrandsWithCount } from "@/data/cars";
+import { useFleetNav } from "./FleetNav";
 
 interface NavigationProps {
   className?: string;
@@ -133,7 +133,7 @@ export function Navigation({
   useHeroStyle = false,
 }: NavigationProps) {
   const pathname = usePathname();
-  const allBrands = useMemo(() => getAllBrandsWithCount(), []);
+  const allBrands = useFleetNav().brands;
   const [brandSearch, setBrandSearch] = useState("");
   const [direction, setDirection] = useState(1);
 

@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import posthog from "posthog-js";
-import { initPostHog } from "@/lib/analytics";
+import { capture, initPostHog } from "@/lib/analytics";
 import { trackLead } from "@/lib/track";
 import type { LeadSource } from "@/lib/contact";
 
@@ -73,7 +72,7 @@ export function AnalyticsTracker() {
     if (!pathname) return;
     const qs = searchParams?.toString();
     if (searchParams) rememberAttribution(searchParams);
-    posthog.capture("$pageview", { $current_url: qs ? `${pathname}?${qs}` : pathname });
+    capture("$pageview", { $current_url: qs ? `${pathname}?${qs}` : pathname });
     // The pixel snippet (Tags.tsx) tracks the first PageView; in-site navigation never reloads it, so send those here.
     if (firstView.current) firstView.current = false;
     else window.fbq?.("track", "PageView");

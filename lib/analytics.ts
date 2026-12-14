@@ -1,16 +1,39 @@
-import posthog from "posthog-js";
+import type { PostHog } from "posthog-js";
 
 const POSTHOG_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY || "";
 const POSTHOG_HOST =
   process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://app.posthog.com";
 
 let initialized = false;
+let ph: PostHog | null = null;
+const queue: [string, Record<string, unknown>, Date][] = [];
+
+/**
+ * PostHog (~60 KB compressed, plus the recorder) loads once the page is idle instead of with the page:
+ * on a phone from an ad it was the third-largest script before the first paint (Dec 2026). Events from
+ * before it loads wait here and go out with their real time.
+ */
+export function capture(event: string, props: Record<string, unknown> = {}) {
+  if (!POSTHOG_KEY || typeof window === "undefined") return;
+  if (ph) ph.capture(event, props);
+  else queue.push([event, props, new Date()]);
+}
 
 export function initPostHog() {
   if (typeof window === "undefined" || initialized || !POSTHOG_KEY) {
     return;
   }
+  initialized = true;
+  const load = () => import("posthog-js").then(({ default: posthog }) => {
+    start(posthog);
+    ph = posthog;
+    for (const [event, props, timestamp] of queue.splice(0)) posthog.capture(event, props, { timestamp });
+  }).catch(() => {});
+  if ("requestIdleCallback" in window) window.requestIdleCallback(load, { timeout: 1500 });
+  else setTimeout(load, 1000);
+}
 
+function start(posthog: PostHog) {
   posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
     defaults: "2026-01-30",
@@ -21,8 +44,6 @@ export function initPostHog() {
     autocapture: true,
     persistence: "localStorage",
   });
-
-  initialized = true;
 }
 
 export function isAnalyticsConfigured(): boolean {
@@ -52,9 +73,7 @@ interface ContactFormData {
 }
 
 export function trackContactFormSubmit(data: ContactFormData) {
-  if (!initialized) return;
-
-  posthog.capture("contact_form_submit", {
+  capture("contact_form_submit", {
     form_type: data.formType,
   });
 
@@ -75,9 +94,7 @@ interface CarDetailViewData {
 }
 
 export function trackCarDetailView(data: CarDetailViewData) {
-  if (!initialized) return;
-
-  posthog.capture("car_detail_view", {
+  capture("car_detail_view", {
     car_name: data.carName,
     car_brand: data.carBrand,
     car_category: data.carCategory,
@@ -108,9 +125,7 @@ interface FilterData {
 }
 
 export function trackCarFilter(data: FilterData) {
-  if (!initialized) return;
-
-  posthog.capture("car_listing_filter", {
+  capture("car_listing_filter", {
     filter_type: data.filterType,
     filter_value: data.filterValue,
   });

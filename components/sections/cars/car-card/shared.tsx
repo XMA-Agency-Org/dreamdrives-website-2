@@ -8,6 +8,8 @@ import type { Car, CarSpecs } from "@/types";
 export interface BaseCarCardProps {
   car: Car;
   index?: number;
+  /** The grid sits at the top of the page: its first cards show without waiting for JS and their photos load first. */
+  aboveFold?: boolean;
   showBadge?: boolean;
   showInquiryButton?: boolean;
   showSpecs?: boolean;

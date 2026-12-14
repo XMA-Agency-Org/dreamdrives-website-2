@@ -84,7 +84,7 @@ export default async function LandingPageRoute({ params }: Props) {
 
       <Section spacing="md">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {cars.map((car, i) => <CarCard key={car.slug} car={car} index={i} variant="standard-minimal" />)}
+          {cars.map((car, i) => <CarCard key={car.slug} car={car} index={i} aboveFold variant="standard-minimal" />)}
         </div>
       </Section>
 

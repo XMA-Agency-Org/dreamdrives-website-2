@@ -129,13 +129,13 @@ export function CarsGrid({ cars, sortBy = "featured", viewMode = "grid" }: CarsG
       {viewMode === "grid" ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {paginatedCars.map((car, index) => (
-            <CarCard key={car.id} car={car} index={index} variant="standard" />
+            <CarCard key={car.id} car={car} index={index} aboveFold variant="standard" />
           ))}
         </div>
       ) : (
         <div className="flex flex-col gap-4">
           {paginatedCars.map((car, index) => (
-            <CarCard key={car.id} car={car} index={index} variant="inline" />
+            <CarCard key={car.id} car={car} index={index} aboveFold variant="inline" />
           ))}
         </div>
       )}

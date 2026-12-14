@@ -69,7 +69,7 @@ export function StaticCarsGrid({
     <div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {paginatedCars.map((car, index) => (
-          <CarCard key={car.id} car={car} index={index} variant="standard" />
+          <CarCard key={car.id} car={car} index={index} aboveFold variant="standard" />
         ))}
       </div>
 

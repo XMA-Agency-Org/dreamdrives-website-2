@@ -16,6 +16,8 @@ import {
 
 export function InlineCarCard({
   car,
+  index = 0,
+  aboveFold = false,
   showBadge = true,
   showInquiryButton = true,
   showSpecs = true,
@@ -28,7 +30,7 @@ export function InlineCarCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={aboveFold && index < 3 ? false : { opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
@@ -48,6 +50,8 @@ export function InlineCarCard({
             )}
           >
             <Image
+              loading={aboveFold && index < 2 ? "eager" : "lazy"}
+              fetchPriority={aboveFold && index === 0 ? "high" : "auto"}
               src={primaryImage?.src || "/images/cars/placeholder.jpg"}
               alt={car.name}
               fill

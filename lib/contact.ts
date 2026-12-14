@@ -8,7 +8,7 @@ export const PHONE_E164 = "+971545555402";
 
 export type LeadSource =
   | "hero" | "sticky_bar" | "header" | "car_card" | "car_detail" | "calculator"
-  | "landing" | "footer" | "mobile_menu" | "cta_section" | "floating_cta" | "contact" | "booking_form";
+  | "landing" | "footer" | "mobile_menu" | "cta_section" | "floating_cta" | "contact" | "booking_form" | "booking_chat";
 
 export interface WaParams {
   car?: string;

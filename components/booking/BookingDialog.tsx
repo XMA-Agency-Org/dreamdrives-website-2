@@ -13,8 +13,10 @@ import type { BookingCar } from "./types";
 /**
  * "Book your car": two steps, then WhatsApp opens with the request already written.
  *   1. Which car (skipped when the button names one: model pages, car pages, the sticky bar on them).
- *   2. Which dates. No defaults: Basil needs real dates, and on 12 Dec 2026 9 of 12 sent forms still said
- *      "Any car, 3 days, from tomorrow" because the old form pre-filled them. Six fields lost 94 of 103 openers.
+ *   2. Which dates. Opens filled with 3 days from tomorrow, so the price and a live WhatsApp button show at once.
+ *      12 to 14 Dec 2026, empty dates: 11 visitors from ads opened it, none picked a date, none sent (recordings:
+ *      they saw two blank boxes and a grey button, then closed). Edits are tracked (dates_default on submit) so
+ *      Basel can tell a guessed 3 days from real dates. "Just chat" below the button catches the rest.
  * Any element with data-book opens it (data-car = slug, data-from / data-to = yyyy-mm-dd), so server-rendered
  * buttons need no client code. Taps that land before this mounts are queued by the inline script in the layout.
  */
@@ -28,6 +30,8 @@ const TYPES: { id: string; label: string; msg: string; match: (c: BookingCar) =>
   { id: "sedan", label: "Sedan", msg: "Any sedan", match: (c) => c.category === "sedan" },
   { id: "everyday", label: "Everyday car", msg: "Any everyday car", match: (c) => c.pricing.daily <= 350 },
 ];
+
+const DEFAULT_DAYS = 3;
 
 const QUICK = [
   { id: "1", label: "1 day", days: 1 },
@@ -56,6 +60,7 @@ export function BookingDialog({ cars: input }: { cars: BookingCar[] }) {
   const [showTypes, setShowTypes] = useState(false);
   const [src, setSrc] = useState("booking_form");
   const datesLogged = useRef(false);
+  const touched = useRef(false);
 
   const days = from && to ? daysBetween(from, to) : 0;
   const type = slug.startsWith("type:") ? TYPES.find((t) => `type:${t.id}` === slug) : undefined;
@@ -68,14 +73,16 @@ export function BookingDialog({ cars: input }: { cars: BookingCar[] }) {
     const known = opts.car && cars.some((c) => c.slug === opts.car) ? opts.car : "";
     setSlug(known);
     setStep(known ? 2 : 1);
-    setFrom(opts.from ?? "");
-    setTo(opts.to ?? "");
+    const start = opts.from ?? addDays(today, 1);
+    setFrom(start);
+    setTo(opts.to ?? addDays(start, DEFAULT_DAYS));
+    touched.current = !!opts.from;
     setLoc(""); setShowLoc(false); setShowTypes(false);
     datesLogged.current = false;
     setSrc(opts.src ?? "booking_form");
     ref.current?.showModal();
     trackEvent("booking_form_open", { car: opts.car, source: opts.src, step: known ? 2 : 1 });
-  }, [cars]);
+  }, [cars, today]);
 
   // One delegated listener: any [data-book] element opens the sheet. A tap queued before hydration opens it now.
   useEffect(() => {
@@ -92,26 +99,33 @@ export function BookingDialog({ cars: input }: { cars: BookingCar[] }) {
     return () => document.removeEventListener("click", onClick);
   }, [open]);
 
-  useEffect(() => {
-    if (days > 0 && !datesLogged.current) {
+  // Dates start filled, so "step_dates" means the visitor changed them.
+  const markDates = (n: number) => {
+    touched.current = true;
+    if (!datesLogged.current && n > 0) {
       datesLogged.current = true;
-      trackEvent("booking_step_dates", { car: carLabel, days, source: src });
+      trackEvent("booking_step_dates", { car: carLabel, days: n, source: src });
     }
-  }, [days, carLabel, src]);
+  };
 
   const pick = (value: string) => {
     setSlug(value);
     setStep(2);
     trackEvent("booking_step_car", { car: value, source: src });
   };
-  const quick = (n: number) => { const start = from || addDays(today, 1); setFrom(start); setTo(addDays(start, n)); };
-  const onFrom = (v: string) => { setFrom(v); if (!to || to <= v) setTo(days > 0 ? addDays(v, days) : ""); };
+  const quick = (n: number) => { const start = from || addDays(today, 1); setFrom(start); setTo(addDays(start, n)); markDates(n); };
+  const onFrom = (v: string) => {
+    if (!v) return;
+    const keep = days > 0 ? days : DEFAULT_DAYS, next = !to || to <= v ? addDays(v, keep) : to;
+    setFrom(v); setTo(next); markDates(daysBetween(v, next));
+  };
+  const onTo = (v: string) => { if (!v) return; setTo(v); markDates(from ? daysBetween(from, v) : 0); };
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!carLabel || !est) return;
     const leadRef = trackLead({ kind: "whatsapp", src: "booking_form", car: carLabel, price: type ? undefined : car?.pricing.daily, days: est.days });
-    trackEvent("booking_submit", { car: carLabel, car_type: type?.id, days: est.days, value: type ? undefined : est.total, placement: src, has_location: !!loc });
+    trackEvent("booking_submit", { car: carLabel, car_type: type?.id, days: est.days, value: type ? undefined : est.total, placement: src, has_location: !!loc, dates_default: !touched.current });
     const href = waHref({ src: "booking_form", car: carLabel, from, to, loc: loc.trim() || undefined, est: est.total, days: est.days });
     const url = `${href}&ref=${leadRef}`;
     // Same-origin /go/wa then a 302 to wa.me; if the browser blocks the new tab, continue in this one.
@@ -195,7 +209,7 @@ export function BookingDialog({ cars: input }: { cars: BookingCar[] }) {
                   </label>
                   <label className="block">
                     <span className="mb-1 block text-xs text-foreground-subtle">Return</span>
-                    <input type="date" min={from ? addDays(from, 1) : addDays(today, 1)} value={to} onChange={(e) => setTo(e.target.value)} className={cn(field, "px-3")} required />
+                    <input type="date" min={from ? addDays(from, 1) : addDays(today, 1)} value={to} onChange={(e) => onTo(e.target.value)} className={cn(field, "px-3")} required />
                   </label>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -234,10 +248,20 @@ export function BookingDialog({ cars: input }: { cars: BookingCar[] }) {
 
               <button type="submit" disabled={!est}
                 className="pill-cta group mt-6 w-full justify-between bg-[oklch(0.55_0.17_142)] text-white shadow-[0_10px_40px_-12px_oklch(0.55_0.17_142/0.7)] hover:bg-[oklch(0.5_0.17_142)] disabled:opacity-50">
-                <span>{est ? "Send on WhatsApp" : "Choose your dates"}</span>
+                <span>{est ? "Send on WhatsApp" : "Pick your dates"}</span>
                 <span className="pill-icon bg-white/15"><FaWhatsapp className="h-[18px] w-[18px]" /></span>
               </button>
               <p className="mt-3 text-center text-xs text-foreground-subtle">Opens WhatsApp with your car and dates written. Nothing is booked until we confirm.</p>
+              <a
+                href={waHref({ src: "booking_chat", car: carLabel })}
+                data-src="booking_chat"
+                target="_blank"
+                rel="nofollow noopener"
+                onClick={() => { trackEvent("booking_chat", { car: carLabel, source: src }); ref.current?.close(); }}
+                className="mt-4 block text-center text-sm font-medium text-foreground-muted underline underline-offset-4 hover:text-foreground"
+              >
+                Not sure of dates? Just chat with us
+              </a>
             </>
           )}
         </form>

@@ -1,6 +1,6 @@
 "use client";
 
-import posthog from "posthog-js";
+import { capture } from "./analytics";
 import { makeRef, type LeadSource } from "./contact";
 
 declare global {
@@ -39,7 +39,7 @@ export function trackLead(info: LeadInfo): string {
       });
     }
     window.fbq?.("track", "Contact", { content_name: info.car, value, currency: "AED" }, { eventID: ref });
-    posthog.capture(info.kind === "whatsapp" ? "whatsapp_click" : "phone_click", {
+    capture(info.kind === "whatsapp" ? "whatsapp_click" : "phone_click", {
       source: info.src, car_name: info.car, car_price: info.price, days: info.days, ref,
     });
   } catch {
@@ -70,6 +70,6 @@ export function leadClick(info: LeadInfo) {
 export function trackEvent(name: string, props: Record<string, unknown> = {}) {
   try {
     window.gtag?.("event", name, props);
-    posthog.capture(name, props);
+    capture(name, props);
   } catch {}
 }

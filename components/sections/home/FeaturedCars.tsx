@@ -88,7 +88,7 @@ export function FeaturedCars({ cars }: FeaturedCarsProps) {
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.3, delay: index * 0.05 }}
               >
-                <CarCard car={car} index={0} variant="compact" />
+                <CarCard car={car} index={index} variant="compact" />
               </motion.div>
             ))}
           </AnimatePresence>

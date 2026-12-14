@@ -8,7 +8,7 @@ import { ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Input, Text } from "@/components/ui";
 import { brands } from "@/data/brands";
-import { getAllBrandsWithCount, getCarCountByCategory } from "@/data/cars";
+import { useFleetNav } from "./FleetNav";
 import { CAR_BODY_TYPES, CAR_CATEGORIES } from "@/lib/constants";
 import {
   RollsRoyceIconDark,
@@ -64,8 +64,7 @@ export function CarsDropdown({ className, useHeroStyle = false }: CarsDropdownPr
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const allBrandsWithCount = useMemo(() => getAllBrandsWithCount(), []);
-  const bodyTypeCounts = useMemo(() => getCarCountByCategory(), []);
+  const { brands: allBrandsWithCount, bodyTypes: bodyTypeCounts } = useFleetNav();
 
   const filteredBrands = useMemo(() => {
     if (!searchQuery) return allBrandsWithCount;
